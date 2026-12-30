@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#171426">
+<title>TimeMaster — Make Every Second Count</title>
+<style>
+:root{--bg:#171426;--panel:rgba(34,29,52,.88);--panel2:rgba(255,255,255,.07);--text:#f8f5ff;--muted:#b9b0cc;--accent:#c49aff;--line:rgba(255,255,255,.13);--shadow:0 22px 70px rgba(0,0,0,.24)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);background-size:cover;background-position:center;background-attachment:fixed;transition:background .3s,color .3s}
+body:before{content:"";position:fixed;inset:0;background:linear-gradient(135deg,rgba(10,8,20,.42),rgba(10,8,20,.16));pointer-events:none;z-index:-1}
+body.light{--panel:rgba(255,255,255,.88);--panel2:rgba(30,20,50,.06);--text:#29233a;--muted:#70677e;--line:rgba(40,30,60,.14);--shadow:0 22px 70px rgba(55,40,75,.12)}
+body[data-theme="cute"]{background-image:radial-gradient(circle at 15% 20%,#ffd8e9 0 8%,transparent 28%),radial-gradient(circle at 85% 15%,#d9d0ff 0 10%,transparent 30%),linear-gradient(135deg,#f7cfe0,#d9d5ff 55%,#cceafa)}
+body[data-theme="colours"]{background-image:linear-gradient(125deg,#ff8a9b,#ffc66d 32%,#8adacb 64%,#8c9dff)}
+body[data-theme="gothic"]{background-image:radial-gradient(ellipse at 50% 0%,#49304f,#17121e 65%,#09090e)}
+body[data-theme="aesthetic"]{background-image:linear-gradient(135deg,#e9d8c8,#d8c7dc 50%,#b9c9c5)}
+body[data-theme="dark"]{background-image:radial-gradient(circle at 50% 0%,#302b49,#10101a 68%)}
+body[data-theme="motivated"]{background-image:linear-gradient(135deg,rgba(20,25,48,.15),rgba(20,25,48,.4)),linear-gradient(135deg,#f5a46a,#d96f69 45%,#4d557e)}
+body.light:before{background:rgba(255,255,255,.16)}
+.shell{width:min(980px,calc(100% - 32px));margin:0 auto;padding:28px 0 34px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:var(--accent);color:#21172f;font-size:24px;box-shadow:0 8px 25px #0002}
+h1{font-size:1.35rem;letter-spacing:-.04em;margin:0}.tagline{font-size:.7rem;color:var(--muted);letter-spacing:.15em;margin-top:3px}
+.status{font-size:.75rem;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:8px 12px;background:var(--panel2)}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px;padding:7px;border:1px solid var(--line);border-radius:18px;background:var(--panel);backdrop-filter:blur(18px)}
+.navbtn{border:0;border-radius:12px;padding:13px 8px;background:transparent;color:var(--muted);font-weight:700;cursor:pointer;font-size:.92rem}.navbtn.active{background:var(--accent);color:#21172f}
+.card{border:1px solid var(--line);border-radius:25px;background:var(--panel);backdrop-filter:blur(20px);box-shadow:var(--shadow);padding:clamp(20px,4vw,34px);margin-bottom:16px}
+.eyebrow{text-align:center;color:var(--muted);font-size:.75rem;font-weight:800;letter-spacing:.18em}
+.display{text-align:center;font-size:clamp(3.2rem,12vw,6.7rem);font-variant-numeric:tabular-nums;font-weight:750;letter-spacing:-.07em;line-height:1.15;margin:22px 0 8px}
+.subdisplay{text-align:center;color:var(--muted);font-size:.9rem}
+.controls{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:26px}
+button{font:inherit}
+.action{border:1px solid var(--line);border-radius:13px;padding:12px 20px;background:var(--panel2);color:var(--text);font-weight:750;cursor:pointer;transition:transform .15s,filter .15s}
+.action:hover,.navbtn:hover,.theme-tile:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.action.primary{background:var(--accent);color:#21172f;border-color:transparent;min-width:125px}
+.action:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.setting-row{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.time-input{width:85px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--text);padding:12px;text-align:center;font-size:1.05rem}
+.field{display:grid;gap:6px;color:var(--muted);font-size:.75rem;font-weight:700;text-align:center}
+.laps{margin-top:24px;border-top:1px solid var(--line);padding-top:16px}.laps h3{font-size:.9rem;margin:0 0 10px}.lap-row{display:flex;justify-content:space-between;padding:9px 2px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;color:var(--muted)}
+.hidden{display:none!important}.clock-date{text-align:center;color:var(--muted);margin-top:8px}
+.theme-panel h2{font-size:1.05rem;margin:0 0 12px}.theme-panel{margin-top:22px}.choice-row{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:22px}
+.pill{border:1px solid var(--line);border-radius:99px;padding:9px 15px;background:var(--panel2);color:var(--text);cursor:pointer;font-weight:700}.pill.selected{outline:2px solid var(--accent);background:var(--panel2)}
+.theme-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.theme-tile{min-height:94px;border:1px solid var(--line);border-radius:16px;padding:13px;text-align:left;color:#fff;font-weight:800;display:flex;align-items:end;cursor:pointer;text-shadow:0 1px 5px #0009;background-size:cover;transition:.15s}
+.theme-tile[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:2px}
+.t-cute{background:linear-gradient(135deg,#ffb8d3,#c7b9ff)}.t-colours{background:linear-gradient(135deg,#ff8297,#ffc56c,#65cdbd)}.t-gothic{background:linear-gradient(135deg,#5a365e,#15121d)}.t-aesthetic{background:linear-gradient(135deg,#ead7c4,#b8c9c1)}.t-dark{background:linear-gradient(135deg,#39364f,#10101a)}.t-motivated{background:linear-gradient(135deg,#f6a56d,#d46b65,#48547b)}
+.clock-face{text-align:center;padding:30px 0}.clock-face .display{font-size:clamp(3rem,11vw,6rem)}
+footer{text-align:center;color:var(--muted);font-size:.76rem;padding:8px}
+.shortcut{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:18px}.key{border:1px solid var(--line);border-bottom-width:3px;border-radius:7px;padding:3px 7px;color:var(--muted);font-size:.72rem}
+.fullscreen-btn{display:block;margin:0 auto}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#211b31;color:#fff;padding:11px 17px;border-radius:99px;box-shadow:var(--shadow);font-size:.85rem;opacity:0;pointer-events:none;transition:opacity .2s}.toast.show{opacity:1}
+@media(max-width:560px){.shell{width:min(100% - 20px,980px);padding-top:18px}.status{display:none}nav{gap:3px;padding:5px}.navbtn{font-size:.77rem;padding:12px 3px}.theme-grid{grid-template-columns:repeat(2,1fr)}.card{border-radius:20px;padding:20px 15px}.action{padding:11px 15px}}
+</style>
+</head>
+<body data-theme="dark">
+<div class="shell">
+<header><div class="brand"><div class="logo">◷</div><div><h1>TimeMaster</h1><div class="tagline">YOUR TIME. YOUR CONTROL.</div></div></div><div class="status" id="status">● READY</div></header>
+<nav aria-label="Main navigation">
+<button class="navbtn active" data-page="stopwatch">◷ Stopwatch</button>
+<button class="navbtn" data-page="countdown">⌛ Countdown</button>
+<button class="navbtn" data-page="time">◉ Time</button>
+<button class="navbtn" data-page="themes">✿ Themes</button>
+</nav>
+<main>
+<section id="stopwatch" class="page">
+<div class="card">
+<div class="eyebrow">STOPWATCH</div><div class="display" id="swDisplay">00:00:00<span style="font-size:.38em;color:var(--muted)">.00</span></div><div class="subdisplay">Hours · Minutes · Seconds · Hundredths</div>
+<div class="controls"><button class="action primary" id="swStart">▶ Start</button><button class="action" id="swPause">Ⅱ Pause</button><button class="action" id="swReset">↺ Reset</button><button class="action" id="lapBtn">⚑ Lap</button></div>
+<div class="laps" id="lapBox"><h3>Lap history</h3><div id="lapList" class="subdisplay">Your laps will appear here.</div></div>
+</div>
+</section>
+<section id="countdown" class="page hidden">
+<div class="card">
+<div class="eyebrow">COUNTDOWN TIMER</div><div class="display" id="cdDisplay">00:05:00</div><div class="subdisplay" id="cdHint">Set a duration, then press Start.</div>
+<div class="setting-row" id="durationFields">
+<label class="field">HOURS<input class="time-input" id="hours" type="number" min="0" max="999" value="0"></label>
+<label class="field">MINUTES<input class="time-input" id="minutes" type="number" min="0" max="59" value="5"></label>
+<label class="field">SECONDS<input class="time-input" id="seconds" type="number" min="0" max="59" value="0"></label>
+</div>
+<div class="controls"><button class="action primary" id="cdStart">▶ Start</button><button class="action" id="cdPause">Ⅱ Pause</button><button class="action" id="cdReset">↺ Reset</button></div>
+<div class="setting-row"><span class="subdisplay">Quick set:</span><button class="pill preset" data-min="1">1 min</button><button class="pill preset" data-min="5">5 min</button><button class="pill preset" data-min="10">10 min</button><button class="pill preset" data-min="25">25 min</button></div>
+</div>
+</section>
+<section id="time" class="page hidden">
+<div class="card clock-face"><div class="eyebrow">YOUR LOCAL TIME</div><div class="display" id="clockDisplay">--:--:--</div><div class="clock-date" id="clockDate"></div><p class="subdisplay">Take a breath. Make this moment count.</p><button class="action fullscreen-btn" id="fullscreenBtn">⛶ Enter fullscreen</button></div>
+</section>
+<section id="themes" class="page hidden">
+<div class="card theme-panel"><div class="eyebrow" style="text-align:left">MAKE IT YOURS</div><h2 style="margin-top:10px">Display mode</h2><div class="choice-row"><button class="pill selected" id="darkMode">☾ Dark mode</button><button class="pill" id="lightMode">☀ Light mode</button></div><h2>Choose your background</h2><div class="theme-grid">
+<button class="theme-tile t-cute" data-theme-choice="cute" aria-pressed="false">♡ Cute</button>
+<button class="theme-tile t-colours" data-theme-choice="colours" aria-pressed="false">✿ Colours</button>
+<button class="theme-tile t-gothic" data-theme-choice="gothic" aria-pressed="false">☾ Gothic</button>
+<button class="theme-tile t-aesthetic" data-theme-choice="aesthetic" aria-pressed="false">✧ Aesthetic</button>
+<button class="theme-tile t-dark" data-theme-choice="dark" aria-pressed="true">● Dark</button>
+<button class="theme-tile t-motivated" data-theme-choice="motivated" aria-pressed="false">✦ Motivated</button>
+</div>
+<div class="theme-panel"><h2>Timer sound</h2><div class="choice-row"><button class="pill selected" id="soundOn">♫ Sound on</button><button class="pill" id="soundOff">Sound off</button></div><p class="subdisplay" style="text-align:left">A short alert plays when your countdown reaches zero. Your browser may ask for permission after you interact with the page.</p></div>
+</div>
+</section>
+</main>
+<div class="card" style="padding:16px 20px">
+<button class="action fullscreen-btn" id="bottomFullscreen">⛶ Fullscreen</button>
+<div class="shortcut"><span class="key">S Start</span><span class="key">Space Start/Pause</span><span class="key">P Pause</span><span class="key">R Reset</span><span class="key">L Lap</span><span class="key">Ctrl + F Fullscreen</span></div>
+</div>
+<footer>TimeMaster · Make every second count.</footer>
+</div><div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+let page='stopwatch',swRunning=false,swElapsed=0,swStarted=0,swFrame=null,laps=[];
+let cdRunning=false,cdRemaining=300000,cdEnd=0,cdFrame=null,cdInitial=300000,soundEnabled=true;
+let audioCtx=null;
+function fmt(ms,hundredths=false){ms=Math.max(0,ms);let cs=Math.floor(ms/10)%100,total=Math.floor(ms/1000),s=total%60,m=Math.floor(total/60)%60,h=Math.floor(total/3600);return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`+(hundredths?`<span style="font-size:.38em;color:var(--muted)">.${String(cs).padStart(2,'0')}</span>`:'')}
+function setStatus(t){$('status').textContent='● '+t}
+function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1700)}
+function renderSW(){$('swDisplay').innerHTML=fmt(swElapsed+(swRunning?performance.now()-swStarted:0),true)}
+function swTick(){renderSW();if(swRunning)swFrame=requestAnimationFrame(swTick)}
+function startSW(){if(swRunning)return;swRunning=true;swStarted=performance.now();setStatus('STOPWATCH RUNNING');swTick()}
+function pauseSW(){if(!swRunning)return;swElapsed+=performance.now()-swStarted;swRunning=false;cancelAnimationFrame(swFrame);renderSW();setStatus('PAUSED')}
+function resetSW(){pauseSW();swElapsed=0;laps=[];renderSW();renderLaps();setStatus('READY')}
+function renderLaps(){$('lapList').innerHTML=laps.length?laps.map((l,i)=>`<div class="lap-row"><span>Lap ${laps.length-i}</span><strong>${l}</strong></div>`).join(''):'Your laps will appear here.'}
+function recordLap(){if(page!=='stopwatch'||!swRunning){toast('Start the stopwatch to record a lap');return}laps.unshift(fmt(swElapsed+performance.now()-swStarted));renderLaps();toast('Lap recorded')}
+function readDuration(){let h=Math.max(0,Math.min(999,Number($('hours').value)||0)),m=Math.max(0,Math.min(59,Number($('minutes').value)||0)),s=Math.max(0,Math.min(59,Number($('seconds').value)||0));return (h*3600+m*60+s)*1000}
+function updateCD(){let left=cdRunning?Math.max(0,cdEnd-Date.now()):cdRemaining;$('cdDisplay').textContent=fmt(left);if(cdRunning&&left<=0){cdRunning=false;cdRemaining=0;cancelAnimationFrame(cdFrame);setStatus('COUNTDOWN FINISHED');$('cdHint').textContent="Time's up! Great job.";if(soundEnabled)playAlert();toast("Time's up!");return}if(cdRunning)cdFrame=requestAnimationFrame(updateCD)}
+function startCD(){if(cdRunning)return;if(cdRemaining<=0)cdRemaining=readDuration();if(cdRemaining<=0){toast('Choose a duration first');return}cdEnd=Date.now()+cdRemaining;cdRunning=true;setStatus('COUNTDOWN RUNNING');$('cdHint').textContent='Counting down…';updateCD()}
+function pauseCD(){if(!cdRunning)return;cdRemaining=Math.max(0,cdEnd-Date.now());cdRunning=false;cancelAnimationFrame(cdFrame);updateCD();setStatus('PAUSED')}
+function resetCD(){pauseCD();cdRemaining=readDuration();cdInitial=cdRemaining;$('cdHint').textContent='Set a duration, then press Start.';updateCD();setStatus('READY')}
+function playAlert(){try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();[0,.22,.44].forEach((delay,i)=>{let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=[660,880,660][i];g.gain.setValueAtTime(.0001,audioCtx.currentTime+delay);g.gain.exponentialRampToValueAtTime(.18,audioCtx.currentTime+delay+.025);g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+delay+.18);o.connect(g);g.connect(audioCtx.destination);o.start(audioCtx.currentTime+delay);o.stop(audioCtx.currentTime+delay+.2)})}catch(e){toast('Sound is unavailable in this browser')}}
+function showPage(p){page=p;document.querySelectorAll('.page').forEach(el=>el.classList.toggle('hidden',el.id!==p));document.querySelectorAll('.navbtn').forEach(el=>el.classList.toggle('active',el.dataset.page===p));}
+document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+$('swStart').onclick=startSW;$('swPause').onclick=pauseSW;$('swReset').onclick=resetSW;$('lapBtn').onclick=recordLap;
+$('cdStart').onclick=startCD;$('cdPause').onclick=pauseCD;$('cdReset').onclick=resetCD;
+$('durationFields').querySelectorAll('input').forEach(i=>i.addEventListener('change',()=>{if(!cdRunning){cdRemaining=readDuration();cdInitial=cdRemaining;updateCD()}}));
+document.querySelectorAll('.preset').forEach(b=>b.onclick=()=>{if(cdRunning)pauseCD();$('hours').value=0;$('minutes').value=b.dataset.min;$('seconds').value=0;cdRemaining=Number(b.dataset.min)*60000;cdInitial=cdRemaining;updateCD();toast(b.dataset.min+' minute timer set')});
+function clock(){let d=new Date();$('clockDisplay').textContent=d.toLocaleTimeString([], {hour12:false});$('clockDate').textContent=d.toLocaleDateString([], {weekday:'long',year:'numeric',month:'long',day:'numeric'});requestAnimationFrame(()=>setTimeout(clock,250))}
+clock();
+async function fullscreen(){try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){toast('Fullscreen is not available here')}}
+$('fullscreenBtn').onclick=fullscreen;$('bottomFullscreen').onclick=fullscreen;
+document.addEventListener('fullscreenchange',()=>{let t=document.fullscreenElement?'⛶ Exit fullscreen':'⛶ Fullscreen';$('fullscreenBtn').textContent=t;$('bottomFullscreen').textContent=t});
+function mode(light){document.body.classList.toggle('light',light);$('darkMode').classList.toggle('selected',!light);$('lightMode').classList.toggle('selected',light)}
+$('darkMode').onclick=()=>mode(false);$('lightMode').onclick=()=>mode(true);
+document.querySelectorAll('[data-theme-choice]').forEach(b=>b.onclick=()=>{document.body.dataset.theme=b.dataset.themeChoice;document.querySelectorAll('[data-theme-choice]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
+$('soundOn').onclick=()=>{soundEnabled=true;$('soundOn').classList.add('selected');$('soundOff').classList.remove('selected')};
+$('soundOff').onclick=()=>{soundEnabled=false;$('soundOff').classList.add('selected');$('soundOn').classList.remove('selected')};
+function resetCurrent(){if(page==='stopwatch')resetSW();else if(page==='countdown')resetCD()}
+function startCurrent(){if(page==='stopwatch')startSW();else if(page==='countdown')startCD()}
+function pauseCurrent(){if(page==='stopwatch')pauseSW();else if(page==='countdown')pauseCD()}
+document.addEventListener('keydown',e=>{
+ const tag=e.target.tagName;if(['INPUT','TEXTAREA','SELECT'].includes(tag)||e.target.isContentEditable)return;
+ if(e.ctrlKey&&e.key.toLowerCase()==='f'){e.preventDefault();fullscreen();return}
+ if(e.code==='Space'){e.preventDefault();(page==='stopwatch'?swRunning:cdRunning)?pauseCurrent():startCurrent();return}
+ if(e.key.toLowerCase()==='s'){startCurrent();return}
+ if(e.key.toLowerCase()==='p'){pauseCurrent();return}
+ if(e.key.toLowerCase()==='r'){resetCurrent();return}
+ if(e.key.toLowerCase()==='l'){recordLap();return}
+});
+renderSW();updateCD();
+</script>
+</body>
+</html>'''
+
+
